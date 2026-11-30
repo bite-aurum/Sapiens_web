@@ -17,8 +17,12 @@ $retraso   = contar("SELECT COUNT(*) FROM proyecto p JOIN docente d ON d.id_doce
                      WHERE d.id_coordinador = $id AND p.fecha_fin < CURDATE() AND p.estado != 'finalizado'");
 
 $listaDocentes  = mysqli_query($con, "SELECT * FROM docente WHERE id_coordinador = $id");
+$pag = (int) ($_GET['pag'] ?? 1);
+if ($pag < 1) $pag = 1;
+$inicio = ($pag - 1) * 5;
+
 $listaProyectos = mysqli_query($con, "SELECT p.*, d.nombre AS docente FROM proyecto p
-  JOIN docente d ON d.id_docente = p.id_docente WHERE d.id_coordinador = $id");
+  JOIN docente d ON d.id_docente = p.id_docente WHERE d.id_coordinador = $id LIMIT $inicio, 5");
 
 $pagina = 'inicio';
 include 'menu.php';
@@ -89,6 +93,7 @@ include 'menu.php';
           <small class="text-muted">Prof. <?= $p['docente'] ?></small>
         </div>
       <?php } ?>
+      <?php paginacion($proyectos, $pag, "index.php?"); ?>
     </div>
   </div>
 </div>
