@@ -31,7 +31,7 @@ include 'header.php';
 
       <div class="fila">
         <label class="check"><input type="checkbox"> Recordarme</label>
-        <a href="pagina.php?clave=contacto">¿Olvidaste tu contraseña?</a>
+        <a href="contacto.php">¿Olvidaste tu contraseña?</a>
       </div>
 
       <?php if (isset($_GET['error'])) { ?>
