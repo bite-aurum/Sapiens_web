@@ -2,7 +2,9 @@
 include 'conexion.php';
 include 'funciones.php';
 $clave = limpiar($_GET['clave'] ?? '');
-$pag   = mysqli_fetch_assoc(mysqli_query($con, "SELECT * FROM pagina WHERE clave = '$clave'"));
+if ($clave == 'contacto') { header('Location: contacto.php'); exit; }
+
+$pag = mysqli_fetch_assoc(mysqli_query($con, "SELECT * FROM pagina WHERE clave = '$clave'"));
 if (!$pag) { header('Location: index.php'); exit; }
 $secciones = mysqli_query($con, "SELECT * FROM seccion WHERE id_pagina = $pag[id_pagina] ORDER BY orden");
 $titulo = $pag['titulo'];
@@ -16,15 +18,24 @@ include 'header.php';
       <?php if ($pag['imagen']) { ?><img class="portada-img" src="assets/img/<?= $pag['imagen'] ?>"><?php } ?>
     </section>
 
-    <section class="seccion">
-      <div class="tarjetas">
+    <?php if ($pag['tipo'] == 'legal') { ?>
+      <section class="seccion documento">
         <?php while ($s = mysqli_fetch_assoc($secciones)) { ?>
-          <div class="tarjeta">
-            <h3><?= $s['titulo'] ?></h3>
-            <p><?= $s['texto'] ?></p>
-          </div>
+          <h2><?= $s['titulo'] ?></h2>
+          <p><?= nl2br($s['texto']) ?></p>
         <?php } ?>
-      </div>
-    </section>
+      </section>
+    <?php } else { ?>
+      <section class="seccion">
+        <div class="tarjetas">
+          <?php while ($s = mysqli_fetch_assoc($secciones)) { ?>
+            <div class="tarjeta">
+              <h3><?= $s['titulo'] ?></h3>
+              <p><?= $s['texto'] ?></p>
+            </div>
+          <?php } ?>
+        </div>
+      </section>
+    <?php } ?>
   </main>
 <?php include 'footer.php'; ?>

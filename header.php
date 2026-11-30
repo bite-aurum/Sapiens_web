@@ -13,7 +13,7 @@ while ($f = mysqli_fetch_assoc($res)) {
   <title><?= $titulo ?> | <?= $aj['marca'] ?></title>
   <link rel="icon" href="assets/img/isotipo.png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=2">
 </head>
 <body>
 
