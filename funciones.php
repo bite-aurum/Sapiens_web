@@ -26,9 +26,49 @@ function iniciales($nombre) {
   return strtoupper(mb_substr($nombre, 0, 2));
 }
 
-function rutaArchivo($url) {
-  $nombre = basename($url);
-  if (is_file("../../sapiens_movil/uploads/$nombre")) return "../../sapiens_movil/uploads/$nombre";
-  if (is_file("../uploads/$nombre")) return "../uploads/$nombre";
-  return '';
+function paginacion($total, $pag, $url) {
+  $paginas = ceil($total / 5);
+  if ($paginas <= 1) return;
+  echo '<div class="paginacion">';
+  for ($i = 1; $i <= $paginas; $i++) {
+    if ($i == $pag) {
+      echo "<a class='activo'>$i</a>";
+    } else {
+      echo "<a href='{$url}pag=$i'>$i</a>";
+    }
+  }
+  echo '</div>';
+}
+
+function prioridad($fecha, $estado) {
+  if ($estado == 'completada') return 'baja';
+  $dias = (strtotime($fecha) - strtotime(date('Y-m-d'))) / 86400;
+  if ($dias <= 3) return 'alta';
+  if ($dias <= 7) return 'media';
+  return 'baja';
+}
+
+function actualizarEstado($id_tarea) {
+  global $con;
+  $total  = contar("SELECT COUNT(*) FROM subtarea WHERE id_tarea = $id_tarea");
+  $hechas = contar("SELECT COUNT(*) FROM subtarea WHERE id_tarea = $id_tarea AND estado = 'completada'");
+
+  if ($total > 0 && $hechas == $total) {
+    $estado = 'completada';
+  } elseif ($hechas > 0) {
+    $estado = 'en progreso';
+  } else {
+    $estado = 'pendiente';
+  }
+  mysqli_query($con, "UPDATE tarea SET estado = '$estado' WHERE id_tarea = $id_tarea");
+
+  $tarea = mysqli_fetch_assoc(mysqli_query($con, "SELECT id_proyecto FROM tarea WHERE id_tarea = $id_tarea"));
+  $idp   = $tarea['id_proyecto'];
+  $faltan = contar("SELECT COUNT(*) FROM tarea WHERE id_proyecto = $idp AND estado != 'completada'");
+
+  if ($faltan == 0) {
+    mysqli_query($con, "UPDATE proyecto SET estado = 'finalizado' WHERE id_proyecto = $idp");
+  } else {
+    mysqli_query($con, "UPDATE proyecto SET estado = 'activo' WHERE id_proyecto = $idp");
+  }
 }
