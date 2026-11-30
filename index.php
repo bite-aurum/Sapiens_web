@@ -31,14 +31,11 @@ include 'header.php';
 
       <div class="fila">
         <label class="check"><input type="checkbox"> Recordarme</label>
-        <a href="recuperar.php">¿Olvidaste tu contraseña?</a>
+        <a href="contacto.php">¿Olvidaste tu contraseña?</a>
       </div>
 
       <?php if (isset($_GET['error'])) { ?>
         <p class="mensaje error">Correo o contraseña incorrectos</p>
-      <?php } ?>
-      <?php if (isset($_GET['cambiada'])) { ?>
-        <p class="mensaje ok">Contraseña cambiada, ya puedes entrar</p>
       <?php } ?>
       <button type="submit" class="btn btn-primario">Entrar</button>
 
