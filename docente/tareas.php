@@ -42,13 +42,14 @@ while ($t = mysqli_fetch_assoc($tareas)) {
     <?php $proyectoAnterior = $t['proyecto']; ?>
   <?php } ?>
 
-  <a href="tarea.php?id=<?= $t['id_tarea'] ?>" class="tarjeta fila mb-2">
+  <div class="tarjeta fila mb-2">
     <span><?= $t['titulo'] ?></span>
-    <span class="d-flex gap-2">
+    <span class="d-flex align-items-center gap-2">
       <span class="etiqueta <?= prioridad($t['fecha_limite'], $t['estado']) ?>"><?= ucfirst(prioridad($t['fecha_limite'], $t['estado'])) ?></span>
       <span class="etiqueta <?= str_replace(' ', '-', $t['estado']) ?>"><?= ucfirst($t['estado']) ?></span>
+      <a href="tarea.php?id=<?= $t['id_tarea'] ?>" class="ver" title="Ver detalle"><i class="bi bi-eye"></i></a>
     </span>
-  </a>
+  </div>
 <?php } ?>
 
 <?php paginacion($total, $pag, "tareas.php?"); ?>
