@@ -53,8 +53,8 @@ if (isset($_POST['desligar']) && $rol == 'docente') {
 $u = mysqli_fetch_assoc(mysqli_query($con, "SELECT * FROM $tabla WHERE $col = $id"));
 
 $detalle = "";
-if ($rol == 'alumno')      $detalle = $u['carrera'] ? $u['carrera'] . ' · ' . $u['grado'] . '°' . $u['grupo'] : '';
-if ($rol == 'docente')     $detalle = $u['departamento'];
+if ($rol == 'alumno')      $detalle = $u['correo'];
+if ($rol == 'docente')     $detalle = $u['correo'];
 if ($rol == 'coordinador') $detalle = 'Clave de vinculación: ' . $u['codigo_vinculo'];
 
 if ($rol == 'docente') {

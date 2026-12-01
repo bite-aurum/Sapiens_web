@@ -13,7 +13,7 @@ while ($f = mysqli_fetch_assoc($res)) {
   <title><?= $titulo ?> | <?= $aj['marca'] ?></title>
   <link rel="icon" href="assets/img/isotipo.png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=3">
 </head>
 <body>
 
@@ -21,7 +21,7 @@ while ($f = mysqli_fetch_assoc($res)) {
     <a href="index.php"><img class="logo" src="assets/img/<?= $aj['logo'] ?>" alt="<?= $aj['marca'] ?>"></a>
     <nav class="nav">
       <a href="index.php">Inicio</a>
-      <a href="acerca.php">Acerca de SAPIENS</a>
+      <a href="quienes.php">Quiénes somos</a>
       <a href="antecedentes.php">Antecedentes</a>
       <a href="ayuda.php">Ayuda</a>
     </nav>

@@ -27,15 +27,17 @@ $pct     = $total == 0 ? 0 : round($activos * 100 / $total);
 
 $buscar  = limpiar($_GET['buscar'] ?? '');
 $estado  = $_GET['estado'] ?? '';
-$materia = limpiar($_GET['materia'] ?? '');
 $filtro  = "";
 if ($buscar != '')  $filtro .= " AND (nombre LIKE '%$buscar%' OR apellido_paterno LIKE '%$buscar%' OR correo LIKE '%$buscar%')";
 if ($estado == '1') $filtro .= " AND activo = 1";
 if ($estado == '0') $filtro .= " AND activo = 0";
-if ($materia != '') $filtro .= " AND departamento = '$materia'";
 
-$docentes = mysqli_query($con, "SELECT * FROM docente WHERE id_coordinador = $id $filtro ORDER BY nombre");
-$materias = mysqli_query($con, "SELECT DISTINCT departamento FROM docente WHERE id_coordinador = $id AND departamento != ''");
+$pag = (int) ($_GET['pag'] ?? 1);
+if ($pag < 1) $pag = 1;
+$inicio = ($pag - 1) * 5;
+
+$totalLista = contar("SELECT COUNT(*) FROM docente WHERE id_coordinador = $id $filtro");
+$docentes   = mysqli_query($con, "SELECT * FROM docente WHERE id_coordinador = $id $filtro ORDER BY nombre LIMIT $inicio, 5");
 
 $pagina = 'docentes';
 include 'menu.php';
@@ -71,24 +73,16 @@ include 'menu.php';
     <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
     <input name="buscar" class="form-control" placeholder="Buscar docente por nombre o correo..." value="<?= $buscar ?>">
   </div>
-  <div class="d-flex align-items-center gap-2">
-    <small class="text-muted text-nowrap"><i class="bi bi-funnel"></i> Filtrar:</small>
-    <select name="estado" class="form-select form-select-sm" onchange="this.form.submit()">
-      <option value="">Todos los estados</option>
-      <option value="1" <?= $estado == '1' ? 'selected' : '' ?>>Activos</option>
-      <option value="0" <?= $estado == '0' ? 'selected' : '' ?>>Inactivos</option>
-    </select>
-    <select name="materia" class="form-select form-select-sm" onchange="this.form.submit()">
-      <option value="">Todas las materias</option>
-      <?php while ($m = mysqli_fetch_assoc($materias)) { ?>
-        <option <?= $materia == $m['departamento'] ? 'selected' : '' ?>><?= $m['departamento'] ?></option>
-      <?php } ?>
-    </select>
+  <input type="hidden" name="estado" value="<?= $estado ?>">
+  <div class="segmento">
+    <a href="docentes.php?buscar=<?= $buscar ?>" class="<?= $estado == '' ? 'activo' : '' ?>">Todos</a>
+    <a href="docentes.php?buscar=<?= $buscar ?>&estado=1" class="<?= $estado == '1' ? 'activo' : '' ?>">Activos</a>
+    <a href="docentes.php?buscar=<?= $buscar ?>&estado=0" class="<?= $estado == '0' ? 'activo' : '' ?>">Inactivos</a>
   </div>
 </form>
 
 <div class="tarjeta lista">
-  <div class="titulo-seccion">Docentes registrados <span class="normal text-muted">Total: <?= mysqli_num_rows($docentes) ?></span></div>
+  <div class="titulo-seccion">Docentes registrados <span class="normal text-muted">Total: <?= $totalLista ?></span></div>
   <?php if (mysqli_num_rows($docentes) == 0) { ?>
     <div class="vacio">
       <span class="icono"><i class="bi bi-person-x"></i></span>
@@ -104,7 +98,7 @@ include 'menu.php';
         <span class="avatar"><?= iniciales($d['nombre']) ?></span>
         <div>
           <strong class="small"><?= $d['nombre'] . ' ' . $d['apellido_paterno'] ?></strong><br>
-          <small class="text-muted"><?= $d['correo'] ?><?= $d['departamento'] ? ' · ' . $d['departamento'] : '' ?> · <?= $proy ?> proyectos</small>
+          <small class="text-muted"><?= $d['correo'] ?> · <?= $proy ?> proyectos</small>
         </div>
       </div>
       <div class="d-flex align-items-center gap-3 small">
@@ -120,6 +114,8 @@ include 'menu.php';
     </div>
   <?php } ?>
 </div>
+
+<?php paginacion($totalLista, $pag, "docentes.php?buscar=$buscar&estado=$estado&"); ?>
 </main>
 </body>
 </html>
