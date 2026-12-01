@@ -19,15 +19,14 @@ if ($_POST) {
   if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
     $msg = "Escribe un correo válido";
   } else {
-    $texto = "Nombre: $nombre\nCorreo: $correo\nAsunto: $asunto\n\n$mensaje";
-    $enviado = mail($destino, "Contacto SAPIENS: $asunto", $texto, "Reply-To: $correo");
-
-    if ($enviado) {
-      $msg = "¡Gracias! Tu mensaje se envió, te responderemos pronto.";
-      $ok  = true;
-    } else {
-      $msg = "No se pudo enviar el mensaje. Escríbenos directo a $destino";
-    }
+    $n = limpiar($nombre);
+    $c = limpiar($correo);
+    $a = limpiar($asunto);
+    $m = limpiar($mensaje);
+    mysqli_query($con, "INSERT INTO mensaje (nombre, correo, asunto, mensaje) VALUES ('$n', '$c', '$a', '$m')");
+    mail($destino, "Contacto SAPIENS: $asunto", "Nombre: $nombre\nCorreo: $correo\nAsunto: $asunto\n\n$mensaje", "Reply-To: $correo");
+    $msg = "¡Gracias! Tu mensaje se envió, te responderemos pronto a $correo";
+    $ok  = true;
   }
 }
 

@@ -200,3 +200,5 @@ details a { color: var(--acento); font-weight: 600; }
 .documento h2:first-child { margin-top: 0; }
 .documento p { font-size: 16px; }
 @media (max-width: 800px) { .contacto-grid { grid-template-columns: 1fr; } }
+.login input.invalido { border-color: #b91c1c; margin-bottom: 4px; }
+.error-campo { display: block; margin-bottom: 16px; color: #b91c1c; font-size: 13px; font-weight: 600; }
