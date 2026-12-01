@@ -23,6 +23,8 @@ $subtareas = mysqli_query($con, "SELECT s.*, a.nombre, a.apellido_paterno FROM s
 $total  = contar("SELECT COUNT(*) FROM subtarea WHERE id_tarea = $idt");
 $hechas = contar("SELECT COUNT(*) FROM subtarea WHERE id_tarea = $idt AND estado = 'completada'");
 $av = $total == 0 ? 0 : round($hechas * 100 / $total);
+$generales = mysqli_query($con, "SELECT ar.*, a.nombre, a.apellido_paterno FROM archivo ar
+  JOIN alumno a ON a.id_alumno = ar.id_alumno WHERE ar.id_tarea = $idt AND ar.id_subtarea IS NULL");
 $equipo = mysqli_query($con, "SELECT a.nombre, a.apellido_paterno, ap.rol FROM alumno_proyecto ap
   JOIN alumno a ON a.id_alumno = ap.id_alumno WHERE ap.id_proyecto = $t[id_proyecto]");
 
@@ -45,6 +47,24 @@ include 'menu.php';
     <div class="tarjeta mb-4">
       <small class="text-muted text-uppercase fw-semibold">Descripción</small>
       <p class="mt-2 mb-0"><?= nl2br($t['descripcion']) ?></p>
+    </div>
+
+    <h5 class="fw-semibold mb-3">Entregas de la tarea general</h5>
+    <div class="tarjeta mb-4">
+      <?php if (mysqli_num_rows($generales) == 0) { ?>
+        <p class="text-muted small mb-0">Aún no se han subido archivos a la tarea general.</p>
+      <?php } ?>
+      <?php while ($a = mysqli_fetch_assoc($generales)) { $ruta = "../" . $a['url']; ?>
+        <div class="caja d-flex align-items-center gap-3 mb-2">
+          <span class="icono bg-white"><i class="bi bi-file-earmark-text"></i></span>
+          <div class="flex-grow-1">
+            <strong class="small"><?= $a['nombre_archivo'] ?></strong><br>
+            <small class="text-muted"><?= $a['nombre'] . ' ' . $a['apellido_paterno'] ?> · subido el <?= fecha($a['fecha_subida']) ?></small>
+          </div>
+          <a href="<?= $ruta ?>" target="_blank" class="btn btn-blanco btn-sm"><i class="bi bi-eye"></i> Ver</a>
+          <a href="<?= $ruta ?>" download class="btn btn-primary btn-sm"><i class="bi bi-download"></i> Descargar</a>
+        </div>
+      <?php } ?>
     </div>
 
     <h5 class="fw-semibold mb-3">Subtareas y evidencias</h5>

@@ -1,4 +1,7 @@
 <?php
+date_default_timezone_set('America/Mexico_City');
+mysqli_query($con, "SET time_zone = '-06:00'");
+
 function limpiar($texto) {
   global $con;
   return mysqli_real_escape_string($con, trim($texto));
@@ -53,7 +56,11 @@ function actualizarEstado($id_tarea) {
   $total  = contar("SELECT COUNT(*) FROM subtarea WHERE id_tarea = $id_tarea");
   $hechas = contar("SELECT COUNT(*) FROM subtarea WHERE id_tarea = $id_tarea AND estado = 'completada'");
 
-  if ($total > 0 && $hechas == $total) {
+  $general = contar("SELECT COUNT(*) FROM archivo WHERE id_tarea = $id_tarea AND id_subtarea IS NULL");
+
+  if ($total == 0 && $general > 0) {
+    $estado = 'completada';
+  } elseif ($total > 0 && $hechas == $total) {
     $estado = 'completada';
   } elseif ($hechas > 0) {
     $estado = 'en progreso';
