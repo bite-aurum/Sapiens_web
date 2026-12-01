@@ -16,13 +16,17 @@ $aTiempo   = $tareas == 0 ? 100 : round(($tareas - $vencidas) * 100 / $tareas);
 $retraso   = contar("SELECT COUNT(*) FROM proyecto p JOIN docente d ON d.id_docente = p.id_docente
                      WHERE d.id_coordinador = $id AND p.fecha_fin < CURDATE() AND p.estado != 'finalizado'");
 
-$listaDocentes  = mysqli_query($con, "SELECT * FROM docente WHERE id_coordinador = $id");
+$totalDoc = contar("SELECT COUNT(*) FROM docente WHERE id_coordinador = $id");
+$pagd = (int) ($_GET['pagd'] ?? 1);
+if ($pagd < 1) $pagd = 1;
+$iniciod = ($pagd - 1) * 5;
+$listaDocentes  = mysqli_query($con, "SELECT * FROM docente WHERE id_coordinador = $id ORDER BY nombre LIMIT $iniciod, 5");
 $pag = (int) ($_GET['pag'] ?? 1);
 if ($pag < 1) $pag = 1;
 $inicio = ($pag - 1) * 5;
 
 $listaProyectos = mysqli_query($con, "SELECT p.*, d.nombre AS docente FROM proyecto p
-  JOIN docente d ON d.id_docente = p.id_docente WHERE d.id_coordinador = $id LIMIT $inicio, 5");
+  JOIN docente d ON d.id_docente = p.id_docente WHERE d.id_coordinador = $id ORDER BY p.nombre LIMIT $inicio, 5");
 
 $pagina = 'inicio';
 include 'menu.php';
@@ -78,6 +82,16 @@ include 'menu.php';
           </div>
         </div>
       <?php } ?>
+      <?php
+      $paginasDoc = ceil($totalDoc / 5);
+      if ($paginasDoc > 1) {
+        echo '<div class="paginacion">';
+        for ($i = 1; $i <= $paginasDoc; $i++) {
+          echo $i == $pagd ? "<a class='activo'>$i</a>" : "<a href='index.php?pag=$pag&pagd=$i'>$i</a>";
+        }
+        echo '</div>';
+      }
+      ?>
     </div>
   </div>
   <div class="col-lg-6">
@@ -93,7 +107,7 @@ include 'menu.php';
           <small class="text-muted">Prof. <?= $p['docente'] ?></small>
         </div>
       <?php } ?>
-      <?php paginacion($proyectos, $pag, "index.php?"); ?>
+      <?php paginacion($proyectos, $pag, "index.php?pagd=$pagd&"); ?>
     </div>
   </div>
 </div>
