@@ -90,7 +90,8 @@ include "$rol/menu.php";
       <div class="col-md-4 mb-3"><label>Apellido materno</label><input name="apellido_materno" class="form-control" value="<?= $u['apellido_materno'] ?>"></div>
     </div>
     <label>Correo electrónico</label>
-    <input class="form-control" value="<?= $u['correo'] ?>" disabled>
+    <input class="form-control mb-3" value="<?= $u['correo'] ?>" disabled>
+    <button name="datos" class="btn btn-primary"><i class="bi bi-save"></i> Guardar cambios</button>
   </form>
 
   <form method="post" class="tarjeta mb-4">
@@ -115,10 +116,6 @@ include "$rol/menu.php";
       <?php if ($miCoord) { ?><button name="desligar" class="btn btn-blanco text-danger">Desligarme</button><?php } ?>
     </form>
   <?php } ?>
-
-  <div class="text-end">
-    <button form="perfil" name="datos" class="btn btn-primary"><i class="bi bi-save"></i> Guardar cambios</button>
-  </div>
 </div>
 </main>
 </body>
