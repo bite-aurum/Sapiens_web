@@ -14,8 +14,7 @@ if (isset($_POST['datos'])) {
   $nombre = limpiar($_POST['nombre']);
   $ap     = limpiar($_POST['apellido_paterno']);
   $am     = limpiar($_POST['apellido_materno']);
-  $correo = limpiar($_POST['correo']);
-  mysqli_query($con, "UPDATE $tabla SET nombre='$nombre', apellido_paterno='$ap', apellido_materno='$am', correo='$correo' WHERE $col = $id");
+  mysqli_query($con, "UPDATE $tabla SET nombre='$nombre', apellido_paterno='$ap', apellido_materno='$am' WHERE $col = $id");
   $_SESSION['nombre'] = $_POST['nombre'];
   $msg = "Datos guardados";
 }
@@ -91,7 +90,8 @@ include "$rol/menu.php";
       <div class="col-md-4 mb-3"><label>Apellido materno</label><input name="apellido_materno" class="form-control" value="<?= $u['apellido_materno'] ?>"></div>
     </div>
     <label>Correo electrónico</label>
-    <input name="correo" class="form-control" value="<?= $u['correo'] ?>" required>
+    <input class="form-control mb-3" value="<?= $u['correo'] ?>" disabled>
+    <button name="datos" class="btn btn-primary"><i class="bi bi-save"></i> Guardar cambios</button>
   </form>
 
   <form method="post" class="tarjeta mb-4">
@@ -116,10 +116,6 @@ include "$rol/menu.php";
       <?php if ($miCoord) { ?><button name="desligar" class="btn btn-blanco text-danger">Desligarme</button><?php } ?>
     </form>
   <?php } ?>
-
-  <div class="text-end">
-    <button form="perfil" name="datos" class="btn btn-primary"><i class="bi bi-save"></i> Guardar cambios</button>
-  </div>
 </div>
 </main>
 </body>
