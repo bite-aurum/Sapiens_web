@@ -7,9 +7,21 @@ $id = $_SESSION['id'];
 
 if (isset($_POST['enviar'])) {
   $alumno  = (int) $_POST['id_alumno'];
+  $proy    = (int) $_POST['id_proyecto'];
   $tipo    = limpiar($_POST['tipo']);
   $mensaje = limpiar($_POST['mensaje']);
-  mysqli_query($con, "INSERT INTO notificacion (mensaje, tipo, id_alumno, id_docente) VALUES ('$mensaje', '$tipo', $alumno, $id)");
+  $fecha   = date('Y-m-d H:i:s');
+  if ($_POST['programar'] != '') {
+    $fecha = date('Y-m-d H:i:s', strtotime($_POST['programar']));
+  }
+  if ($alumno == 0) {
+    $equipo = mysqli_query($con, "SELECT id_alumno FROM alumno_proyecto WHERE id_proyecto = $proy");
+    while ($e = mysqli_fetch_assoc($equipo)) {
+      mysqli_query($con, "INSERT INTO notificacion (mensaje, tipo, fecha, id_alumno, id_docente) VALUES ('$mensaje', '$tipo', '$fecha', $e[id_alumno], $id)");
+    }
+  } else {
+    mysqli_query($con, "INSERT INTO notificacion (mensaje, tipo, fecha, id_alumno, id_docente) VALUES ('$mensaje', '$tipo', '$fecha', $alumno, $id)");
+  }
   header('Location: notificaciones.php?ok=1');
   exit;
 }
@@ -31,7 +43,7 @@ include 'menu.php';
 ?>
 <h1 class="titulo">Notificaciones</h1>
 <p class="subtitulo mb-4">Envío de alertas y comunicados para proyectos y alumnos asignados.</p>
-<?php if (isset($_GET['ok'])) { ?><div class="alert alert-success">Notificación enviada</div><?php } ?>
+<?php if (isset($_GET['ok'])) { ?><div class="alert alert-success">Notificación guardada</div><?php } ?>
 
 <div class="row g-4">
   <div class="col-lg-5">
@@ -48,7 +60,11 @@ include 'menu.php';
         <div class="caja bg-white mb-2">
           <div class="d-flex justify-content-between">
             <strong class="small"><?= $n['nombre'] . ' ' . $n['apellido_paterno'] ?></strong>
-            <span class="etiqueta <?= $n['leida'] ? 'completada' : '' ?>"><?= $n['leida'] ? 'Leída' : 'No leída' ?></span>
+            <?php if (strtotime($n['fecha']) > time()) { ?>
+              <span class="etiqueta en-progreso">Programada</span>
+            <?php } else { ?>
+              <span class="etiqueta <?= $n['leida'] ? 'completada' : '' ?>"><?= $n['leida'] ? 'Leída' : 'No leída' ?></span>
+            <?php } ?>
           </div>
           <p class="small my-1"><?= $n['mensaje'] ?></p>
           <small class="text-muted"><?= ucfirst($n['tipo']) ?> · <?= date('d/m/Y H:i', strtotime($n['fecha'])) ?></small>
@@ -72,8 +88,10 @@ include 'menu.php';
       </form>
 
       <form method="post" class="mt-3">
+        <input type="hidden" name="id_proyecto" value="<?= $idp ?>">
         <label>Alumno destinatario <span class="text-danger">*</span></label>
         <select name="id_alumno" class="form-select mb-3" required>
+          <option value="0">Todos los alumnos del proyecto</option>
           <?php while ($a = mysqli_fetch_assoc($alumnos)) { ?>
             <option value="<?= $a['id_alumno'] ?>"><?= $a['nombre'] . ' ' . $a['apellido_paterno'] ?> — <?= $a['correo'] ?></option>
           <?php } ?>
@@ -87,9 +105,9 @@ include 'menu.php';
         </select>
         <label>Mensaje <span class="text-danger">*</span></label>
         <textarea name="mensaje" class="form-control mb-3" rows="4" placeholder="Escribe el mensaje de la notificación..." required></textarea>
-        <label>Fecha de envío</label>
-        <input class="form-control" value="<?= date('d/m/Y h:i a') ?>" readonly>
-        <small class="text-muted"><i class="bi bi-check-circle"></i> Se envía automáticamente al guardar</small>
+        <label>Programar envío</label>
+        <input type="datetime-local" name="programar" class="form-control" min="<?= date('Y-m-d\TH:i') ?>">
+        <small class="text-muted"><i class="bi bi-clock"></i> Déjalo vacío para enviarla ahorita</small>
         <button name="enviar" class="btn btn-primary w-100 mt-3"><i class="bi bi-send"></i> Enviar notificación</button>
       </form>
     </div>

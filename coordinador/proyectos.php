@@ -7,18 +7,23 @@ $id = $_SESSION['id'];
 
 $f      = $_GET['f'] ?? '';
 $buscar = limpiar($_GET['buscar'] ?? '');
-$doc    = (int) ($_GET['docente'] ?? 0);
+$doc    = limpiar($_GET['docente'] ?? '');
 
 $filtro = "";
 if ($f == 'activo')     $filtro .= " AND p.estado = 'activo'";
 if ($f == 'finalizado') $filtro .= " AND p.estado = 'finalizado'";
 if ($f == 'retraso')    $filtro .= " AND p.fecha_fin < CURDATE() AND p.estado != 'finalizado'";
 if ($buscar != '')      $filtro .= " AND p.nombre LIKE '%$buscar%'";
-if ($doc > 0)           $filtro .= " AND p.id_docente = $doc";
+if ($doc != '')         $filtro .= " AND (d.nombre LIKE '%$doc%' OR d.apellido_paterno LIKE '%$doc%')";
 
+$pag = (int) ($_GET['pag'] ?? 1);
+if ($pag < 1) $pag = 1;
+$inicio = ($pag - 1) * 5;
+
+$totalLista = contar("SELECT COUNT(*) FROM proyecto p JOIN docente d ON d.id_docente = p.id_docente WHERE d.id_coordinador = $id $filtro");
 $proyectos = mysqli_query($con, "SELECT p.*, d.nombre AS docente, d.apellido_paterno AS docente_ap FROM proyecto p
   JOIN docente d ON d.id_docente = p.id_docente
-  WHERE d.id_coordinador = $id $filtro ORDER BY p.id_proyecto DESC");
+  WHERE d.id_coordinador = $id $filtro ORDER BY p.id_proyecto DESC LIMIT $inicio, 5");
 
 $mios        = "FROM proyecto p JOIN docente d ON d.id_docente = p.id_docente WHERE d.id_coordinador = $id";
 $total       = contar("SELECT COUNT(*) $mios");
@@ -28,7 +33,6 @@ $conRetraso  = contar("SELECT COUNT(*) $mios AND p.fecha_fin < CURDATE() AND p.e
 $cumplimiento = $total == 0 ? 0 : round($finalizados * 100 / $total);
 
 $yo       = mysqli_fetch_assoc(mysqli_query($con, "SELECT * FROM coordinador WHERE id_coordinador = $id"));
-$docentes = mysqli_query($con, "SELECT id_docente, nombre, apellido_paterno FROM docente WHERE id_coordinador = $id");
 
 $pagina = 'proyectos';
 include 'menu.php';
@@ -62,12 +66,8 @@ include 'menu.php';
   <form class="d-flex gap-2">
     <input type="hidden" name="f" value="<?= $f ?>">
     <input name="buscar" class="form-control form-control-sm" placeholder="Buscar proyectos..." value="<?= $buscar ?>">
-    <select name="docente" class="form-select form-select-sm" onchange="this.form.submit()">
-      <option value="0">Todos los docentes</option>
-      <?php while ($d = mysqli_fetch_assoc($docentes)) { ?>
-        <option value="<?= $d['id_docente'] ?>" <?= $doc == $d['id_docente'] ? 'selected' : '' ?>><?= $d['nombre'] . ' ' . $d['apellido_paterno'] ?></option>
-      <?php } ?>
-    </select>
+    <input name="docente" class="form-control form-control-sm" placeholder="Buscar docente..." value="<?= $doc ?>">
+    <button class="btn btn-primary btn-sm"><i class="bi bi-search"></i></button>
   </form>
 </div>
 
@@ -94,6 +94,8 @@ include 'menu.php';
     </div>
   <?php } ?>
 </div>
+
+<?php paginacion($totalLista, $pag, "proyectos.php?f=$f&buscar=$buscar&docente=$doc&"); ?>
 </main>
 </body>
 </html>

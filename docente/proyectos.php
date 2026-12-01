@@ -12,7 +12,15 @@ if (isset($_GET['borrar'])) {
   exit;
 }
 
-$proyectos = mysqli_query($con, "SELECT * FROM proyecto WHERE id_docente = $id ORDER BY id_proyecto DESC");
+$pag = (int) ($_GET['pag'] ?? 1);
+if ($pag < 1) $pag = 1;
+$inicio = ($pag - 1) * 5;
+
+$buscar = limpiar($_GET['buscar'] ?? '');
+
+$total     = contar("SELECT COUNT(*) FROM proyecto WHERE id_docente = $id AND nombre LIKE '%$buscar%'");
+$proyectos = mysqli_query($con, "SELECT * FROM proyecto WHERE id_docente = $id AND nombre LIKE '%$buscar%'
+  ORDER BY id_proyecto DESC LIMIT $inicio, 5");
 $pagina = 'proyectos';
 include 'menu.php';
 ?>
@@ -21,8 +29,16 @@ include 'menu.php';
   <a href="proyecto_form.php" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nuevo proyecto</a>
 </div>
 
+<form class="tarjeta py-2 mb-4">
+  <div class="input-group">
+    <span class="input-group-text bg-white border-0"><i class="bi bi-search"></i></span>
+    <input name="buscar" class="form-control border-0" placeholder="Buscar proyecto por nombre..." value="<?= $buscar ?>">
+    <button class="btn btn-primary">Buscar</button>
+  </div>
+</form>
+
 <?php if (mysqli_num_rows($proyectos) == 0) { ?>
-  <div class="tarjeta vacio"><span class="icono"><i class="bi bi-folder"></i></span><p>Aún no tienes proyectos.</p></div>
+  <div class="tarjeta vacio"><span class="icono"><i class="bi bi-folder"></i></span><p>No se encontraron proyectos.</p></div>
 <?php } ?>
 
 <?php while ($p = mysqli_fetch_assoc($proyectos)) {
@@ -54,6 +70,8 @@ include 'menu.php';
     </div>
   </div>
 <?php } ?>
+
+<?php paginacion($total, $pag, "proyectos.php?buscar=$buscar&"); ?>
 </main>
 </body>
 </html>

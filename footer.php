@@ -6,16 +6,17 @@
       </div>
       <div>
         <h3>Plataforma</h3>
-        <a href="acerca.php">Proyectos</a>
-        <a href="acerca.php">Tareas y evidencias</a>
-        <a href="acerca.php">Reportes</a>
+        <a href="quienes.php#funciones">Proyectos</a>
+        <a href="quienes.php#funciones">Tareas y evidencias</a>
+        <a href="quienes.php#funciones">Reportes</a>
+        <a href="registro.php">Crear cuenta</a>
       </div>
       <div>
         <h3>Soporte</h3>
         <a href="ayuda.php">Centro de ayuda</a>
         <a href="pagina.php?clave=guia">Guía por rol</a>
         <a href="ayuda.php">Preguntas frecuentes</a>
-        <a href="pagina.php?clave=contacto">Contacto</a>
+        <a href="contacto.php">Contacto</a>
       </div>
       <div>
         <h3>Legal</h3>
@@ -27,7 +28,8 @@
       <div>
         <h3>Contacto</h3>
         <a href="mailto:<?= $aj['correo'] ?>"><?= $aj['correo'] ?></a>
-        <a><?= $aj['ubicacion'] ?></a>
+        <a href="https://www.google.com/maps/search/?api=1&query=<?= urlencode($aj['ubicacion']) ?>" target="_blank"><?= $aj['ubicacion'] ?></a>
+        <a href="contacto.php">Escríbenos</a>
       </div>
     </div>
     <div class="footer-fin">
